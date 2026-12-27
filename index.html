@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#006600">
+<title>GTA: Жизнь Таджикистан — Онлайн RP</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="game"></div>
+
+<!-- ===== ГЛАВНОЕ МЕНЮ (как в Grand Mobile) ===== -->
+<div id="menuScreen">
+  <div class="menu-flag"></div>
+  <div class="menu-logo">
+    <div class="logo-gta">ГРАНД</div>
+    <div class="logo-sub">ЖИЗНЬ ТАДЖИКИСТАН</div>
+    <div class="logo-online">🇹🇯 ONLINE RP • РЕСПУБЛИКА ТАДЖИКИСТАН</div>
+  </div>
+  <div class="menu-card">
+    <label>Ваш никнейм</label>
+    <input id="nicknameInput" type="text" value="Азиз_TJ" maxlength="18" autocomplete="off">
+    <label>Цвет рубашки персонажа</label>
+    <div class="color-row" id="colorRow">
+      <button class="color-dot selected" data-color="0xd32f2f" style="background:#d32f2f" aria-label="Красный"></button>
+      <button class="color-dot" data-color="0x1565c0" style="background:#1565c0" aria-label="Синий"></button>
+      <button class="color-dot" data-color="0x2e7d32" style="background:#2e7d32" aria-label="Зелёный"></button>
+      <button class="color-dot" data-color="0xf9a825" style="background:#f9a825" aria-label="Жёлтый"></button>
+      <button class="color-dot" data-color="0xffffff" style="background:#fff" aria-label="Белый"></button>
+      <button class="color-dot" data-color="0x6a1b9a" style="background:#6a1b9a" aria-label="Фиолетовый"></button>
+    </div>
+    <div class="server-line">
+      <span>🟢 Сервер: <b>Таджикистан #1</b></span>
+      <span>Онлайн: <b id="menuOnline">847</b>/1000</span>
+    </div>
+    <button id="playBtn">▶ ИГРАТЬ</button>
+    <div class="menu-hint">📱 Мобильное управление: джойстик + педали • Клавиатура WASD и мышь • Совет: горизонтальный режим удобнее</div>
+    <div class="menu-cities">Душанбе • Худжанд • Куляб • Бохтар • Хорог (Памир) • Нурек ГЭС • Истаравшан • Пенджикент</div>
+  </div>
+  <div class="menu-foot">Неофициальная фан-игра в жанре GTA RP. Карта собрана по главным точкам Республики Таджикистан.</div>
+</div>
+
+<!-- ===== ЗАГРУЗКА ===== -->
+<div id="loadingScreen" class="hidden">
+  <div class="load-box">
+    <div class="load-title">ЖИЗНЬ ТАДЖИКИСТАН</div>
+    <div class="load-bar-bg"><div id="loadBar"></div></div>
+    <div id="loadText">Загрузка карты Душанбе…</div>
+  </div>
+</div>
+
+<!-- ===== HUD ===== -->
+<div id="hud" class="hidden">
+  <div id="topBar">
+    <div class="tb-left">
+      <div class="money">💰 <span id="moneyVal">15 000</span> <small>сомони</small></div>
+      <div class="xp-row"><span id="levelVal">Ур. 1</span><div class="xp-bg"><div id="xpBar"></div></div></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-stat">🕐 <span id="clockVal">10:30</span></div>
+      <div class="tb-stat">🌍 <span id="onlineVal">847</span> онлайн</div>
+      <div class="tb-btns">
+        <button id="camBtn" title="Камера">📷</button>
+        <button id="mapBtn" title="Карта">🗺️</button>
+        <button id="usersBtn" title="Игроки онлайн">👥</button>
+        <button id="chatBtn" title="Чат">💬</button>
+        <button id="timeBtn" title="День / ночь">🌙</button>
+        <button id="soundBtn" title="Звук">🔊</button>
+        <button id="helpBtn" title="Помощь">❓</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="compass">С</div>
+
+  <div id="missionPanel">
+    <div id="missionTitle">🚕 Работа: Такси</div>
+    <div id="missionDest">📍 Парк Рудаки</div>
+    <div class="mission-meta"><span id="missionDist">0 м</span><span id="missionReward" class="reward">+500 сомони</span></div>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="speedo" class="hidden">
+    <div class="speed-num"><span id="speedVal">0</span><small> км/ч</small></div>
+    <div id="carName">Toyota Camry</div>
+    <div id="carPlate" class="plate-mini">01 A 777 AA • TJ</div>
+  </div>
+
+  <div id="chatPanel" class="hidden">
+    <div class="panel-head">💬 Онлайн-чат <button class="mini-close" data-close="chatPanel">✕</button></div>
+    <div id="chatList"></div>
+    <form id="chatForm"><input id="chatInput" maxlength="90" placeholder="Сообщение… Салом!" autocomplete="off"><button type="submit">➤</button></form>
+  </div>
+
+  <div id="usersPanel" class="hidden">
+    <div class="panel-head">👥 Игроки сервера <button class="mini-close" data-close="usersPanel">✕</button></div>
+    <div id="usersList"></div>
+  </div>
+
+  <!-- Мобильные контролы -->
+  <div id="joystick"><div id="joyKnob"></div></div>
+  <div id="steerBtns">
+    <button id="steerLeft">◀</button>
+    <button id="steerRight">▶</button>
+  </div>
+  <div id="pedals">
+    <button id="pedalBrake">ТОРМОЗ</button>
+    <button id="pedalGas">ГАЗ</button>
+  </div>
+  <button id="actionBtn">E</button>
+  <button id="shopBtn" class="hidden">🚗 АВТОСАЛОН</button>
+</div>
+
+<!-- ===== АВТОСАЛОН ===== -->
+<div id="shopPanel" class="hidden">
+  <div class="shop-card">
+    <div class="panel-head">🚗 Автосалон «TJ Motors» — Душанбе <button class="mini-close" id="closeShopBtn">✕</button></div>
+    <div class="shop-money">Ваши деньги: <b id="shopMoney">15 000</b> сомони</div>
+    <div id="shopCars"></div>
+    <div class="shop-note">Номера — Таджикистан: регион 01 — Душанбе, 02 — Согд, 03 — Хатлон, 04 — ГБАО. После покупки машина появится рядом с салоном.</div>
+  </div>
+</div>
+
+<!-- ===== БОЛЬШАЯ КАРТА ===== -->
+<div id="mapOverlay" class="hidden">
+  <div class="map-card">
+    <div class="panel-head">🗺️ Карта Республики Таджикистан <span class="map-note">нажмите на карту — телепорт (100 сомони)</span><button class="mini-close" id="closeMapBtn">✕</button></div>
+    <canvas id="bigMap" width="640" height="640"></canvas>
+    <div id="townChips"></div>
+  </div>
+</div>
+
+<!-- ===== ПОМОЩЬ ===== -->
+<div id="helpOverlay" class="hidden">
+  <div class="help-card">
+    <div class="panel-head">❓ Как играть <button class="mini-close" id="closeHelpBtn">✕</button></div>
+    <ul>
+      <li>🚶 <b>Пешком:</b> левый джойстик или WASD. Свайп по экрану / мышь — камера.</li>
+      <li>🚗 <b>Сесть в машину:</b> подойдите к авто и нажмите <b>E</b> или большую кнопку справа.</li>
+      <li>🏁 <b>Педали:</b> ГАЗ / ТОРМОЗ справа, стрелки ◀ ▶ — руль. Клавиатура: WASD, пробел — ручник.</li>
+      <li>💼 <b>Работа:</b> ездите по золотой точке на миникарте — такси, доставка, экскурсии. Награда в сомони!</li>
+      <li>🚗 <b>Автосалон</b> «TJ Motors» — точка у центра Душанбе на карте.</li>
+      <li>🗺️ <b>Карта:</b> кнопка 🗺️ — города Таджикистана и телепорт.</li>
+      <li>💬 В чате пишут «игроки» сервера — напишите «Салом!».</li>
+    </ul>
+    <button id="helpOkBtn" class="big-green">Понятно, играть!</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
