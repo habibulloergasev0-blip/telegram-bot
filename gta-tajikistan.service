@@ -1,0 +1,14 @@
+[Unit]
+Description=GTA Zhizn Tajikistan (static web game)
+After=network.target
+
+[Service]
+Type=simple
+# Папку ниже поменять на путь к репозиторию на вашем VPS
+WorkingDirectory=/opt/telegram-bot
+ExecStart=/usr/bin/python3 -m http.server 8000 --bind 0.0.0.0
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
