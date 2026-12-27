@@ -1,0 +1,195 @@
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --map-size:clamp(98px,24vmin,168px);
+  --side-top:88px;
+  --sat:env(safe-area-inset-top,0px);
+  --sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+}
+html,body{width:100vw;height:100dvh;max-width:100vw;overflow:hidden;background:#0b1c0b;font-family:'Segoe UI',Arial,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;inset:0}
+.hidden{display:none!important}
+#game{position:fixed;inset:0;width:100vw;height:100dvh}
+#game canvas{display:block;width:100%;height:100%}
+
+/* ===== Меню ===== */
+#menuScreen{position:fixed;inset:0;width:100vw;height:100dvh;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,#7ec8f7 0%,#a8dcff 34%,#5da85f 62%,#2e6b2e 100%);padding:calc(14px + var(--sat)) calc(14px + var(--sar)) calc(14px + var(--sab)) calc(14px + var(--sal));overflow-y:auto}
+.menu-flag{position:absolute;top:0;left:0;right:0;height:10px;background:linear-gradient(180deg,#cc0000 0 33%,#fff 33% 66%,#006600 66% 100%)}
+.menu-logo{text-align:center;margin-top:6px;max-width:100%}
+.logo-gta{font-family:'Arial Black',Arial,sans-serif;font-size:clamp(42px,11vw,92px);font-style:italic;letter-spacing:2px;color:#fff;text-shadow:4px 4px 0 #111,-2px -2px 0 #111,2px -2px 0 #111,-2px 2px 0 #111,0 8px 24px rgba(0,0,0,.5);transform:skewX(-6deg);line-height:1}
+.logo-sub{font-family:'Arial Black',Arial,sans-serif;font-size:clamp(23px,6.5vw,52px);font-style:italic;color:#ffd700;text-shadow:3px 3px 0 #7a0000,-1px -1px 0 #333,0 5px 18px rgba(0,0,0,.55);transform:skewX(-6deg);line-height:1.15}
+.logo-online{margin-top:8px;display:inline-block;max-width:94vw;background:rgba(0,0,0,.55);border:2px solid #ffd700;border-radius:999px;padding:5px 16px;font-weight:800;font-size:clamp(11px,2.6vw,15px);letter-spacing:1px}
+.menu-card{background:rgba(10,18,10,.82);border:2px solid rgba(255,215,0,.75);border-radius:18px;padding:18px 20px;width:min(470px,94vw);display:flex;flex-direction:column;gap:9px;backdrop-filter:blur(6px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.menu-card label{font-size:12px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+#nicknameInput{background:#12261a;border:2px solid #3f7a4d;color:#fff;border-radius:10px;padding:11px 12px;font-size:17px;font-weight:700;outline:none;width:100%}
+#nicknameInput:focus{border-color:#ffd700}
+.color-row{display:flex;gap:10px;flex-wrap:wrap}
+.color-dot{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.45);cursor:pointer;flex:0 0 auto}
+.color-dot.selected{border-color:#ffd700;transform:scale(1.15);box-shadow:0 0 0 3px rgba(255,215,0,.35)}
+.server-line{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;font-size:13px}
+#playBtn{background:linear-gradient(180deg,#49d35a,#1d8f33);border:none;border-bottom:5px solid #0d5c1d;color:#fff;font-family:'Arial Black',Arial;font-size:24px;font-style:italic;padding:14px;border-radius:14px;cursor:pointer;letter-spacing:1px}
+#playBtn:active{transform:translateY(3px);border-bottom-width:2px}
+.menu-hint{font-size:12px;opacity:.8;text-align:center;line-height:1.45}
+.menu-cities{font-size:12px;text-align:center;color:#ffd700;font-weight:700;line-height:1.5}
+.menu-foot{font-size:11px;opacity:.85;text-align:center;max-width:min(640px,94vw);text-shadow:0 1px 3px #000;line-height:1.45}
+
+/* ===== Загрузка ===== */
+#loadingScreen{position:fixed;inset:0;width:100vw;height:100dvh;z-index:60;background:linear-gradient(180deg,#123f16,#071207);display:flex;align-items:center;justify-content:center;padding:16px}
+.load-box{width:min(460px,88vw);text-align:center}
+.load-title{font-family:'Arial Black',Arial;font-style:italic;font-size:clamp(24px,6vw,32px);color:#ffd700;margin-bottom:18px;text-shadow:3px 3px 0 #7a0000}
+.load-bar-bg{height:22px;border:2px solid #ffd700;border-radius:999px;overflow:hidden;background:#0a1a0c}
+#loadBar{height:100%;width:0%;background:linear-gradient(90deg,#cc0000,#fff,#006600);transition:width .25s}
+#loadText{margin-top:12px;font-size:14px;opacity:.9}
+
+/* ===== HUD ===== */
+#hud{position:fixed;inset:0;width:100vw;height:100dvh;z-index:20;pointer-events:none}
+#topBar{position:absolute;top:0;left:0;right:0;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 14px calc(10px + var(--sal));gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent)}
+.tb-left{min-width:0;flex:0 1 auto}
+.money{font-family:'Arial Black',Arial;font-size:clamp(14px,3.2vw,21px);color:#7dff8a;text-shadow:0 2px 4px #000;white-space:nowrap}
+.money small{font-size:11px;color:#fff;font-family:Arial}
+.xp-row{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.xp-bg{width:clamp(74px,16vw,130px);height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:99px;overflow:hidden;flex:0 1 auto}
+#xpBar{height:100%;width:5%;background:linear-gradient(90deg,#ffd700,#ffb300)}
+.tb-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto;min-width:0}
+.tb-stat{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:3px 9px;font-size:clamp(10.5px,2.7vw,12.5px);font-weight:700;white-space:nowrap}
+.tb-btns{display:flex;gap:5px;pointer-events:auto;flex-wrap:nowrap;justify-content:flex-end}
+.tb-btns button{width:clamp(30px,7.4vw,38px);height:clamp(30px,7.4vw,38px);flex:0 1 auto;border-radius:11px;border:1px solid rgba(255,255,255,.5);background:rgba(10,20,10,.68);font-size:clamp(14px,3.6vw,18px);cursor:pointer;color:#fff;line-height:1}
+.tb-btns button:active{background:#ffd700}
+#minimap{position:absolute;top:var(--side-top);left:calc(10px + var(--sal));width:var(--map-size);height:var(--map-size);border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.5);background:#4a7a3a}
+#compass{position:absolute;top:calc(var(--side-top) - 6px);left:calc(12px + var(--sal) + var(--map-size));width:24px;height:24px;border-radius:50%;background:#cc0000;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+#missionPanel{position:absolute;top:var(--side-top);right:calc(10px + var(--sar));width:clamp(156px,32vw,240px);max-width:46vw;background:rgba(8,16,8,.78);border:2px solid rgba(255,215,0,.8);border-radius:13px;padding:9px 12px;font-size:clamp(11.5px,2.8vw,13.5px);backdrop-filter:blur(4px)}
+#missionTitle{font-weight:900;color:#ffd700;font-size:clamp(12.5px,3vw,14.5px)}
+#missionDest{font-weight:700;margin:3px 0;overflow-wrap:anywhere}
+.mission-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.95;flex-wrap:wrap}
+.reward{color:#7dff8a;font-weight:900;white-space:nowrap}
+#prompt{position:absolute;left:50%;bottom:calc(176px + var(--sab));transform:translateX(-50%);max-width:94vw;text-align:center;background:rgba(0,0,0,.72);border:2px solid #ffd700;border-radius:999px;padding:8px 18px;font-weight:800;font-size:clamp(12.5px,3.2vw,14.5px);line-height:1.35}
+body.driving #prompt{bottom:calc(272px + var(--sab))}
+#toast{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:linear-gradient(180deg,#1d8f33,#0d5c1d);border:2px solid #ffd700;border-radius:14px;padding:12px 22px;font-weight:900;font-size:clamp(14px,3.4vw,19px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);width:max-content;max-width:92vw;z-index:30}
+#speedo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(152px + var(--sab));text-align:center;background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.55);border-radius:16px;padding:8px 16px;min-width:150px;max-width:56vw}
+.speed-num{font-family:'Arial Black',Arial;font-size:clamp(26px,6vw,34px);line-height:1;color:#ffd700;text-shadow:0 2px 6px #000}
+.speed-num small{font-size:13px;color:#fff}
+#carName{font-weight:800;font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.plate-mini{display:inline-block;margin-top:4px;background:#fff;color:#111;font-weight:900;font-size:12px;border-radius:4px;padding:2px 8px;border:1px solid #111;letter-spacing:.5px;white-space:nowrap}
+
+/* Чат и игроки */
+#chatPanel,#usersPanel{position:absolute;left:calc(10px + var(--sal));bottom:calc(168px + var(--sab));width:min(340px,86vw);max-width:calc(100vw - 20px - var(--sal) - var(--sar));background:rgba(5,10,5,.82);border:1px solid rgba(255,255,255,.4);border-radius:13px;pointer-events:auto;overflow:hidden;backdrop-filter:blur(4px)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#cc0000,#7a0000 45%,#064206);padding:8px 12px;font-weight:900;font-size:14px;gap:8px}
+.mini-close{margin-left:auto;background:#ffd700;border:none;color:#111;border-radius:8px;width:28px;height:28px;font-weight:900;cursor:pointer;flex:none}
+#chatList{height:138px;overflow-y:auto;padding:8px 10px;font-size:12.5px;line-height:1.45}
+#chatList .sys{color:#ffd700;font-weight:700}
+#chatList .nm{color:#7ec8f7;font-weight:800}
+#chatForm{display:flex;border-top:1px solid rgba(255,255,255,.25)}
+#chatInput{flex:1;background:#0d2012;border:none;color:#fff;padding:10px;font-size:14px;outline:none;min-width:0}
+#chatForm button{background:#1d8f33;border:none;color:#fff;padding:0 16px;font-size:17px;cursor:pointer}
+#usersList{max-height:230px;overflow-y:auto;padding:8px 10px;font-size:12.5px;line-height:1.7}
+#usersList .u-plate{color:#ffd700;font-weight:700}
+
+/* Контролы: руль слева внизу, педали справа внизу — на всю ширину экрана */
+#joystick{position:absolute;left:calc(16px + var(--sal));bottom:calc(16px + var(--sab));width:clamp(104px,30vmin,128px);height:clamp(104px,30vmin,128px);border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9db8a4 70%);border:2px solid rgba(0,0,0,.35);transform:translate(-50%,-50%);box-shadow:0 5px 14px rgba(0,0,0,.45)}
+#steerBtns{position:absolute;left:calc(16px + var(--sal));bottom:calc(24px + var(--sab));display:none;gap:10px;pointer-events:auto}
+#steerBtns button{width:clamp(54px,9vw,64px);height:clamp(54px,9vw,64px);border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,20,10,.62);color:#fff;font-size:25px;cursor:pointer}
+#pedals{position:absolute;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));display:none;gap:10px;pointer-events:auto;align-items:flex-end}
+#pedals button{border-radius:16px;border:2px solid rgba(255,255,255,.6);color:#fff;font-family:'Arial Black',Arial;font-style:italic;cursor:pointer;touch-action:none}
+#pedalGas{width:clamp(72px,17vw,88px);height:clamp(100px,24vh,122px);background:linear-gradient(180deg,#49d35a,#146b27);font-size:clamp(17px,4.4vw,21px)}
+#pedalBrake{width:clamp(62px,15vw,76px);height:clamp(80px,19vh,96px);background:linear-gradient(180deg,#e53935,#8b0000);font-size:clamp(12px,3.2vw,15px)}
+#pedals button.pressed,#steerBtns button.pressed{filter:brightness(1.45);transform:scale(.96)}
+body.driving #pedals,body.driving #steerBtns{display:flex}
+body.driving #joystick{display:none}
+#actionBtn{position:absolute;right:calc(18px + var(--sar));bottom:calc(196px + var(--sab));width:clamp(64px,17vw,78px);height:clamp(64px,17vw,78px);border-radius:50%;border:3px solid #ffd700;background:radial-gradient(circle at 35% 30%,#ffe97a,#d9a400);color:#221a00;font-family:'Arial Black',Arial;font-size:clamp(21px,5.5vw,26px);pointer-events:auto;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.5);touch-action:none}
+#actionBtn:active{transform:scale(.93)}
+body:not(.driving) #actionBtn{bottom:calc(196px + var(--sab))}
+body.driving #actionBtn{bottom:calc(150px + var(--sab))}
+#shopBtn{position:absolute;left:50%;bottom:calc(286px + var(--sab));transform:translateX(-50%);background:linear-gradient(180deg,#ffd700,#d9a400);color:#221a00;border:none;border-radius:999px;padding:12px 24px;font-family:'Arial Black',Arial;font-size:16px;pointer-events:auto;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5);max-width:92vw;white-space:nowrap}
+body.driving #shopBtn{bottom:calc(322px + var(--sab))}
+
+/* Панели */
+#shopPanel,#mapOverlay,#helpOverlay{position:fixed;inset:0;width:100vw;height:100dvh;z-index:40;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal));pointer-events:auto}
+.shop-card,.map-card,.help-card{background:#0d1d11;border:2px solid #ffd700;border-radius:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+.shop-card .panel-head,.map-card .panel-head,.help-card .panel-head{border-radius:16px 16px 0 0}
+.shop-money{padding:10px 14px;font-size:15px}
+.shop-money b{color:#7dff8a}
+.shop-car{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:10px 12px;margin:0 12px 10px}
+.shop-car .car-emoji{font-size:34px}
+.shop-car .car-info{flex:1;min-width:0}
+.shop-car .car-name{font-weight:900;font-size:16px}
+.shop-car .car-desc{font-size:12px;opacity:.85}
+.shop-car .buy-btn{background:linear-gradient(180deg,#49d35a,#146b27);border:none;color:#fff;border-radius:10px;padding:11px 14px;font-weight:900;cursor:pointer;white-space:nowrap}
+.shop-car .buy-btn:disabled{background:#555;cursor:not-allowed}
+.shop-note{padding:2px 14px 14px;font-size:12px;opacity:.85;line-height:1.5}
+.map-card{text-align:center;width:min(680px,calc(100vw - 24px))}
+.map-note{font-size:11px;font-weight:700;opacity:.9}
+#bigMap{width:min(92vw,58dvh);height:min(92vw,58dvh);border-radius:12px;margin:12px auto 4px;display:block;background:#4a7a3a}
+#townChips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:10px 12px 16px}
+.town-chip{background:#123f16;border:1.5px solid #7dff8a;color:#fff;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.town-chip:active{background:#ffd700;color:#111}
+.help-card ul{padding:14px 20px 6px 34px;line-height:1.75;font-size:14.5px}
+.big-green{display:block;margin:12px auto 18px;background:linear-gradient(180deg,#49d35a,#146b27);border:none;color:#fff;border-radius:12px;padding:13px 30px;font-size:17px;font-weight:900;cursor:pointer}
+
+/* ===== Адаптация под ширину и высоту экрана ===== */
+/* Узкие телефоны (портрет) */
+@media (max-width:700px){
+  :root{--side-top:106px;--map-size:clamp(92px,27vw,122px)}
+  #missionPanel{padding:7px 10px}
+  .tb-btns{gap:4px}
+  .tb-btns button{width:clamp(26px,6vw,34px);height:clamp(26px,6vw,34px);font-size:14px;border-radius:9px}
+  #speedo{min-width:124px;padding:6px 12px}
+  #chatPanel,#usersPanel{bottom:calc(156px + var(--sab))}
+  body.driving #actionBtn{bottom:calc(142px + var(--sab))}
+  #shopBtn{font-size:14px;padding:10px 18px}
+}
+/* Очень узкие экраны */
+@media (max-width:380px){
+  :root{--side-top:100px;--map-size:88px}
+  .money{font-size:13px}
+  .tb-btns{gap:3px}
+  .tb-btns button{width:22px;height:22px;font-size:11px;border-radius:8px}
+  #speedo{min-width:112px}
+  .plate-mini{font-size:10.5px}
+}
+/* Горизонтальные телефоны — мало высоты */
+@media (orientation:landscape) and (max-height:560px){
+  :root{--side-top:84px;--map-size:clamp(82px,23vh,102px)}
+  #topBar{padding-bottom:8px}
+  .tb-stat{display:inline-block}
+  .tb-right{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:56vw}
+  .tb-btns{order:3;flex-basis:100%}
+  #joystick{width:102px;height:102px}
+  #pedalGas{height:96px}
+  #speedo{bottom:calc(120px + var(--sab));min-width:132px}
+  body.driving #actionBtn{bottom:calc(132px + var(--sab))}
+  body:not(.driving) #actionBtn{bottom:calc(150px + var(--sab))}
+  #actionBtn{width:62px;height:62px;font-size:20px}
+  #prompt{bottom:calc(156px + var(--sab))}
+  body.driving #prompt{bottom:calc(214px + var(--sab))}
+  #shopBtn{bottom:calc(240px + var(--sab))}
+  body.driving #shopBtn{bottom:calc(254px + var(--sab))}
+  #chatList{height:92px}
+  #chatPanel,#usersPanel{bottom:calc(136px + var(--sab));width:min(300px,52vw)}
+  /* Меню в горизонтальном режиме: логотип слева, карточка справа — на всю ширину */
+  #menuScreen{flex-direction:row;justify-content:center;gap:18px}
+  .menu-logo{flex:1 1 44%;margin-top:0;min-width:0}
+  .logo-gta{font-size:clamp(38px,8vw,72px)}
+  .logo-sub{font-size:clamp(19px,4vw,40px)}
+  .menu-card{width:min(440px,47vw);max-height:calc(100dvh - 28px);overflow-y:auto;padding:14px 16px;gap:7px;flex:0 1 auto}
+  #playBtn{font-size:20px;padding:11px}
+  .menu-foot{display:none}
+  .menu-cities{font-size:11px}
+}
+/* Широкие экраны и десктоп */
+@media (min-width:1100px){
+  :root{--side-top:98px;--map-size:182px}
+  #topBar{padding-left:calc(22px + var(--sal));padding-right:calc(22px + var(--sar))}
+  .xp-bg{width:170px}
+  #missionPanel{width:258px}
+  #chatPanel,#usersPanel{width:368px;bottom:calc(196px + var(--sab))}
+  #chatList{height:158px}
+  #joystick{width:140px;height:140px}
+  #speedo{bottom:calc(162px + var(--sab));min-width:168px}
+  body.driving #actionBtn{bottom:calc(158px + var(--sab))}
+  body:not(.driving) #actionBtn{bottom:calc(204px + var(--sab))}
+  #prompt{bottom:calc(196px + var(--sab))}
+  body.driving #prompt{bottom:calc(284px + var(--sab))}
+  .menu-card{width:min(500px,92vw)}
+  #shopPanel .shop-card{width:min(620px,calc(100vw - 40px))}
+}
