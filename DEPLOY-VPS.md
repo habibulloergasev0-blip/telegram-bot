@@ -3,7 +3,15 @@
 Игра — статичный сайт (`index.html` + `style.css` + `game.js`, Three.js грузится с CDN),
 поэтому на VPS она работает в одном nginx-контейнере и не требует базы данных.
 
-## Вариант 1 — Docker (рекомендуется, одна команда)
+## ⚡ Самый быстрый способ — одна команда (от root)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/habibulloergasev0-blip/telegram-bot/arena/50c5a5cf-telegram-bot/install-on-vps.sh | sudo bash
+```
+
+Скрипт поставит git/curl, склонирует игру в `/opt/telegram-bot` и запустит Docker-контейнер на порту 8000.
+
+## Вариант 1 — Docker вручную
 
 На вашем VPS (Ubuntu/Debian):
 
