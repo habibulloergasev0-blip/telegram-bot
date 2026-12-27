@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'tj.gta.tajikistan'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'tj.gta.tajikistan'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Внешних зависимостей нет: только framework WebView.
+// Файлы веб-игры (index.html/style.css/game.js) копируются в assets/www при сборке
+// (см. шаг "Copy web game into APK assets" в .github/workflows/build-apk.yml),
+// а three.module.min.js лежит в assets/www/vendor/ — игра работает офлайн.

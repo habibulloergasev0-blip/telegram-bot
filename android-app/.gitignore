@@ -1,0 +1,10 @@
+/.gradle/
+local.properties
+/app/build/
+build/
+*.iml
+.idea/
+# Копируются в assets на этапе сборки (CI или build-apk-local.sh), в репозитории не хранятся
+/app/src/main/assets/www/index.html
+/app/src/main/assets/www/style.css
+/app/src/main/assets/www/game.js
