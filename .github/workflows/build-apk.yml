@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -70,3 +70,20 @@ jobs:
           name: gta-tajikistan-apk
           path: gta-tajikistan-1.0.apk
           if-no-files-found: error
+
+      - name: Publish APK to rolling GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=apk-latest
+          ASSET=gta-tajikistan-1.0.apk
+          REPO="$GITHUB_REPOSITORY"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" "$ASSET" --repo "$REPO" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "GTA «Жизнь Таджикистан» — APK (latest)" \
+              --notes "Android APK мобильной игры GTA «Жизнь Таджикистан» (Душанбе, Худжанд, Куляб, Хорог/Памир, Нурекская ГЭС; машины с номерами TJ). Работает офлайн. Скачайте gta-tajikistan-1.0.apk, разрешите установку из браузера и откройте файл. Сборка #[${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+          fi
