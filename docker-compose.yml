@@ -1,0 +1,8 @@
+services:
+  gta-tajikistan:
+    build: .
+    container_name: gta-tajikistan
+    restart: unless-stopped
+    # Порт на VPS можно менять: PORT=8080 docker compose up -d --build
+    ports:
+      - "${PORT:-8000}:80"
